@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>PML Glazing & Property Maintenance</title>
+<!-- VERSION: 4.0 -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;500;600&display=swap');
+  :root{--navy:#1a2744;--gold:#c9a84c;--gold-light:#e8d48f;--cream:#f9f6ef;--white:#ffffff;--text:#2c3347;--muted:#6b7280;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"Source Sans 3",sans-serif;background:var(--cream);color:var(--text);min-height:100vh;}
+  .app-wrapper{max-width:960px;margin:0 auto;padding:16px;}
+  .tab-nav{display:flex;gap:4px;margin-bottom:0;}
+  .tab-btn{padding:10px 18px;border:none;border-radius:10px 10px 0 0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.4px;background:rgba(26,39,68,.5);color:rgba(201,168,76,.6);transition:all .2s;}
+  .tab-btn.active{background:var(--navy);color:var(--gold);}
+  .tab-btn:hover:not(.active){background:rgba(26,39,68,.7);color:var(--gold-light);}
+  .app-card{background:var(--navy);border-radius:0 16px 16px 16px;padding:20px;margin-bottom:20px;box-shadow:0 8px 32px rgba(26,39,68,.25);}
+  .tab-panel{display:none;}.tab-panel.active{display:block;}
+  .app-header{display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(201,168,76,.2);}
+  .app-logo{width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--navy);}
+  .app-title{font-family:"Playfair Display",serif;color:var(--gold);font-size:20px;line-height:1.2;}
+  .app-subtitle{color:rgba(201,168,76,.6);font-size:12px;margin-top:3px;}
+  .counter-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:10px 14px;margin-bottom:16px;}
+  .counter-label{color:rgba(201,168,76,.7);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;}
+  .counter-badge{background:var(--gold);color:var(--navy);font-weight:700;font-size:15px;padding:3px 12px;border-radius:20px;letter-spacing:.5px;min-width:100px;text-align:center;}
+  .counter-hint{color:rgba(255,255,255,.35);font-size:11px;margin-left:auto;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+  @media(max-width:540px){.form-grid{grid-template-columns:1fr;}.form-grid.three{grid-template-columns:1fr 1fr;}.counter-hint{display:none;}}
+  label{display:block;color:var(--gold-light);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;}
+  input,select,textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(201,168,76,.3);border-radius:8px;color:var(--white);font:inherit;font-size:15px;transition:border-color .2s;}
+  input::placeholder,textarea::placeholder{color:rgba(255,255,255,.3);}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.12);}
+  select{cursor:pointer;}select option{background:var(--navy);color:var(--white);}
+  textarea{min-height:64px;resize:vertical;}
+  input[readonly]{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.5);color:var(--gold-light);cursor:default;}
+  .sub-addr-section{display:none;margin-bottom:14px;}
+  .sub-addr-section.visible{display:block;}
+  .sub-addr-label{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+  .items-header{color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+  .item-card{background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:12px;margin-bottom:8px;}
+
+  .qty-price-fields{display:none;}.show-qty-price .qty-price-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .item-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px;align-items:end;}
+  .item-amount input{background:rgba(201,168,76,.12);}
+  .btn{padding:10px 18px;border:none;border-radius:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.3px;}
+  .btn-remove{padding:10px 14px;background:rgba(192,57,43,.2);color:#e88;border:1px solid rgba(192,57,43,.3);border-radius:8px;font:inherit;font-size:13px;cursor:pointer;}
+  .btn-remove:hover{background:rgba(192,57,43,.35);}
+  .btn-add{background:rgba(201,168,76,.15);color:var(--gold-light);border:1px solid rgba(201,168,76,.35);width:100%;margin-top:4px;}
+  .btn-add:hover{background:rgba(201,168,76,.25);}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .btn-generate{background:var(--gold);color:var(--navy);width:100%;padding:14px;font-size:16px;border-radius:10px;letter-spacing:.5px;border:none;}
+  .btn-generate:hover{background:var(--gold-light);}
+  .btn-email{background:#27ae60;color:var(--white);width:100%;padding:14px;font-size:16px;border-radius:10px;letter-spacing:.5px;border:none;}
+  .btn-email:hover{background:#2ecc71;}
+  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:16px;}
+  .modal-backdrop.open{display:flex;}
+  .modal{background:var(--navy);border-radius:16px;max-width:620px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(201,168,76,.3);max-height:90vh;overflow-y:auto;}
+  .modal-header{background:rgba(201,168,76,.1);padding:16px 20px;border-bottom:1px solid rgba(201,168,76,.2);display:flex;justify-content:space-between;align-items:center;}
+  .modal-title{font-family:"Playfair Display",serif;color:var(--gold);font-size:18px;}
+  .modal-close{background:none;border:none;color:rgba(255,255,255,.5);font-size:22px;cursor:pointer;padding:0 4px;line-height:1;}
+  .modal-close:hover{color:var(--white);}
+  .modal-body{padding:20px;}
+  .email-field{margin-bottom:14px;}
+  .email-field label{color:var(--gold-light);font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;display:block;}
+  .email-preview{background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:12px;color:rgba(255,255,255,.85);font-size:13px;line-height:1.7;white-space:pre-wrap;font-family:inherit;}
+  .email-subject-val{background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:10px 12px;color:var(--gold-light);font-size:14px;font-weight:600;}
+  .modal-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+  .btn-open-gmail{background:#EA4335;color:white;border:none;border-radius:10px;padding:14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:10px;}
+  .btn-open-gmail:hover{background:#d33426;}
+  .btn-copy{background:rgba(201,168,76,.15);color:var(--gold-light);border:1px solid rgba(201,168,76,.35);border-radius:10px;padding:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-copy:hover{background:rgba(201,168,76,.25);}
+  .btn-copy.copied{background:rgba(46,204,113,.2);border-color:rgba(46,204,113,.4);color:#2ecc71;}
+  .save-hint{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);border-radius:8px;padding:12px 14px;margin-top:14px;}
+  .save-hint-title{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;}
+  .save-hint-steps{color:rgba(255,255,255,.65);font-size:12.5px;line-height:1.8;}
+  .save-hint-steps strong{color:var(--gold-light);}
+  .suggested-filename{background:rgba(255,255,255,.08);border:1px solid rgba(201,168,76,.3);border-radius:6px;padding:7px 12px;color:var(--gold-light);font-size:13px;font-weight:600;letter-spacing:.3px;margin:6px 0 4px;display:inline-block;font-family:monospace;}
+  .settings-title{font-family:"Playfair Display",serif;color:var(--gold);font-size:16px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid rgba(201,168,76,.2);}
+  .counter-row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+  .counter-row-label{flex:1;color:var(--gold-light);font-size:13px;font-weight:600;}
+  .counter-row-val{background:var(--gold);color:var(--navy);font-weight:700;font-size:16px;padding:4px 14px;border-radius:20px;min-width:90px;text-align:center;}
+  .btn-reset{background:rgba(192,57,43,.2);color:#e88;border:1px solid rgba(192,57,43,.35);border-radius:8px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-reset:hover{background:rgba(192,57,43,.4);}
+  .settings-note{color:rgba(255,255,255,.35);font-size:12px;margin-top:10px;line-height:1.6;}
+  .gmail-setup{background:rgba(234,67,53,.08);border:1px solid rgba(234,67,53,.25);border-radius:12px;padding:16px;margin-top:20px;}
+  .gmail-setup-title{color:#EA4335;font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .gmail-setup-steps{color:rgba(255,255,255,.65);font-size:13px;line-height:1.9;}
+  .gmail-setup-steps strong{color:rgba(255,255,255,.9);}
+  .step-num{display:inline-block;background:#EA4335;color:white;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:700;text-align:center;line-height:20px;margin-right:6px;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:#27ae60;color:white;padding:12px 24px;border-radius:30px;font-weight:600;font-size:14px;z-index:999;transition:transform .35s ease,opacity .35s ease;opacity:0;pointer-events:none;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+  .doc-wrap{display:none;background:var(--white);border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(26,39,68,.15);margin-bottom:20px;}
+  .doc-wrap.visible{display:block;}
+  .doc-print-bar{background:var(--navy);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:13px;font-weight:600;letter-spacing:.5px;gap:10px;flex-wrap:wrap;}
+  .btn-print{background:var(--navy);color:var(--gold);border:2px solid var(--gold);padding:10px 22px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-print:hover{background:var(--gold);color:var(--navy);}
+  .doc-body{padding:36px 40px;font-size:13px;}
+  @media(max-width:540px){.doc-body{padding:20px 16px;}}
+  .doc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:20px;border-bottom:2px solid var(--navy);gap:20px;flex-wrap:wrap;}
+  .doc-logo-block{display:flex;align-items:flex-start;gap:14px;}
+  .doc-logo{width:70px;height:70px;object-fit:cover;border-radius:8px;background:var(--navy);}
+  .doc-company-name{font-family:"Playfair Display",serif;font-size:20px;color:var(--navy);line-height:1.2;}
+  .doc-company-details{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:5px;}
+  .doc-type-block{text-align:right;flex-shrink:0;}
+  .doc-type-label{font-family:"Playfair Display",serif;font-size:26px;color:var(--navy);letter-spacing:1px;}
+  .doc-meta{font-size:12px;color:var(--muted);line-height:1.8;margin-top:6px;}
+  .doc-meta strong{color:var(--text);}
+  .doc-addresses{display:flex;gap:40px;margin-bottom:24px;flex-wrap:wrap;}
+  .doc-addr-block{flex:1;min-width:140px;}
+  .doc-addr-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);background:var(--navy);display:inline-block;padding:3px 8px;border-radius:3px;margin-bottom:8px;}
+  .doc-addr-lines{font-size:12.5px;line-height:1.7;color:var(--text);}
+  .doc-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12.5px;}
+  .doc-table th{background:var(--navy);color:var(--gold);padding:9px 10px;text-align:left;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:600;}
+  .doc-table th:last-child,.doc-table td:last-child{text-align:right;width:120px;}.doc-table th:nth-child(2),.doc-table td:nth-child(2){width:80px;text-align:right;}.doc-table th:nth-child(3),.doc-table td:nth-child(3){width:120px;text-align:right;}
+  .doc-table td{padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top;}
+  .doc-table tr:last-child td{border-bottom:none;}
+  .doc-table tr:nth-child(even) td{background:#fafafa;}
+  .doc-total-row td{background:var(--cream)!important;font-weight:700;font-size:14px;color:var(--navy);border-top:2px solid var(--navy);}
+  .doc-notes{font-size:12px;color:var(--muted);margin-bottom:20px;padding:10px 14px;background:var(--cream);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;}
+  .doc-validity{font-size:11.5px;color:var(--muted);font-style:italic;margin-bottom:16px;}
+  .doc-footer{border-top:2px solid var(--navy);padding-top:16px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .doc-thanks{font-style:italic;color:var(--navy);font-size:13px;font-family:"Playfair Display",serif;}
+  .doc-payment{font-size:12px;line-height:1.7;color:var(--text);}
+  .doc-payment strong{color:var(--navy);}
+  @media print{body{background:white;}.app-card,.tab-nav,.toast,.modal-backdrop{display:none!important;}.doc-wrap{display:block!important;box-shadow:none;border-radius:0;margin:0;}.doc-print-bar{display:none!important;}.doc-body{padding:20px;}}
+
+  
+
+  .btn-clear-all{background:rgba(192,57,43,.25);color:#e88;border:1px solid rgba(192,57,43,.4);border-radius:6px;padding:5px 12px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:all .2s;margin-left:auto;}
+  .btn-clear-all:hover{background:rgba(192,57,43,.45);}
+  .btn-clear-section{background:rgba(192,57,43,.15);color:#e88;border:1px solid rgba(192,57,43,.3);border-radius:6px;padding:4px 10px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:.3px;transition:all .2s;white-space:nowrap;}
+  .btn-clear-section:hover{background:rgba(192,57,43,.3);}
+
+  .form-section{background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+  .form-section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .form-section-title{color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+<div class="tab-nav">
+  <button class="tab-btn active" id="tab-btn-form" onclick="showTab('form')">&#x1F4CB; New Document</button>
+  <button class="tab-btn" id="tab-btn-settings" onclick="showTab('settings')">&#x2699;&#xFE0F; Settings</button>
+</div>
+<div class="app-card">
+
+  <!-- FORM TAB -->
+  <div id="tab-form" class="tab-panel active">
+    <div class="app-header">
+      <img class="app-logo" src="data:image/jpeg;base64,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" alt="PML Logo"/>
+      <div>
+        <div class="app-title">PML Glazing &amp; Property Maintenance</div>
+        <div class="app-subtitle">Invoice &amp; Quote Generator</div>
+      </div>
+    </div>
+    <div class="counter-strip">
+      <span class="counter-label">Next Number</span>
+      <span class="counter-badge" id="counterBadge">INV-0001</span>
+      <span class="counter-hint">Auto-filled &bull; increments on Save &amp; Email</span>
+      <button class="btn-clear-all" onclick="clearAll()" title="Clear entire form">&#x1F5D1; Clear All</button>
+    </div>
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-title">Document Details</span>
+        <button class="btn-clear-section" onclick="clearSection('doc')">&#x2715; Clear</button>
+      </div>
+      <div class="form-grid three">
+      <div><label>Document Type</label><select id="docType" onchange="updateType()"><option value="invoice">Invoice</option><option value="quote">Quote</option><option value="subcontractor">Subcontractor Invoice</option></select></div>
+      <div><label id="docDateLabel">Invoice Date</label><input type="date" id="docDate"/></div>
+      <div id="dueDateField"><label>Payment Due Date</label><input type="date" id="dueDate"/></div>
+    </div>
+      <div class="form-grid three">
+      <div><label id="docNumLabel">Invoice Number</label><input type="text" id="docNumber" readonly/></div>
+      <div><label>Job Reference</label><input type="text" id="jobRef" placeholder="e.g. JOB-001"/></div>
+      <div><label id="custEmailLabel">Customer Email (optional)</label><input type="email" id="custEmail" placeholder="customer@email.com"/></div>
+    </div>
+      <div id="installDateRow" class="form-grid three" style="display:none;">
+      <div><label>Install / Works Date</label><input type="date" id="installDate"/></div>
+        <div></div><div></div>
+      </div>
+    <div id="subAddrSection" class="sub-addr-section form-section">
+      <div class="form-section-header">
+        <span class="form-section-title">Invoice Addressed To (Customer Name / Contractor / Company)</span>
+        <button class="btn-clear-section" onclick="clearSection('sub')">&#x2715; Clear</button>
+      </div>
+      <div class="form-grid">
+        <div><label>Company / Line 1</label><input type="text" id="subLine1" placeholder="Company Name"/></div>
+        <div><label>Line 2</label><input type="text" id="subLine2" placeholder="Street"/></div>
+        <div><label>Line 3</label><input type="text" id="subLine3" placeholder="Town"/></div>
+        <div><label>Line 4</label><input type="text" id="subLine4" placeholder="County"/></div>
+        <div><label>Postcode</label><input type="text" id="subPostcode" placeholder="SK1 1AA"/></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-title">Customer Details</span>
+        <button class="btn-clear-section" onclick="clearSection('cust')">&#x2715; Clear</button>
+      </div>
+      <div class="form-grid">
+        <div><label>Customer Name</label><input type="text" id="custName" placeholder="Full name"/></div>
+        <div><label>Address Line 1</label><input type="text" id="custLine1" placeholder="Street address"/></div>
+        <div><label>Line 2</label><input type="text" id="custLine2" placeholder=""/></div>
+        <div><label>Line 3 / Town</label><input type="text" id="custLine3" placeholder="Town"/></div>
+        <div><label>Postcode</label><input type="text" id="custPostcode" placeholder="SK1 1AA"/></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-title">Line Items</span>
+        <button class="btn-clear-section" onclick="clearSection('items')">&#x2715; Clear All Items</button>
+      </div>
+      <div id="itemList"></div>
+      <button class="btn btn-add" onclick="addItem()">+ Add Line Item</button>
+    </div>
+    <div class="form-section">
+      <div class="form-section-header">
+        <span class="form-section-title">Notes (optional)</span>
+      </div>
+      <textarea id="notes" placeholder="Any additional notes..." style="margin-top:0;"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-generate" onclick="generate()">&#x1F441; Preview Document</button>
+      <button class="btn btn-email" onclick="openEmailModal()">&#x2709; Save &amp; Email</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="tab-settings" class="tab-panel">
+    <div class="app-header">
+      <img class="app-logo" src="data:image/jpeg;base64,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" alt="PML Logo"/>
+      <div><div class="app-title">Settings</div><div class="app-subtitle">Counters &amp; Gmail Setup</div></div>
+    </div>
+    <div class="settings-title">Document Counters</div>
+    <div class="counter-row"><span class="counter-row-label">&#x1F4C4; Invoice (INV)</span><span class="counter-row-val" id="s-inv">INV-0001</span><button class="btn-reset" onclick="resetCounter('invoice')">Reset</button></div>
+    <div class="counter-row"><span class="counter-row-label">&#x1F528; Subcontractor Invoice (SC)</span><span class="counter-row-val" id="s-sc">SC-0001</span><button class="btn-reset" onclick="resetCounter('subcontractor')">Reset</button></div>
+    <div class="counter-row"><span class="counter-row-label">&#x1F4AC; Quote (Q)</span><span class="counter-row-val" id="s-q">Q-0001</span><button class="btn-reset" onclick="resetCounter('quote')">Reset</button></div>
+    <p class="settings-note">Counters only increment when you press <strong style="color:var(--gold-light)">Save &amp; Email</strong>. Previewing never changes the counter.<br><br>Use <strong style="color:#e88">Reset</strong> at year end to start back at 0001.</p>
+    <div class="gmail-setup">
+      <div class="gmail-setup-title">&#x1F4E7; Gmail opens automatically</div>
+      <div class="gmail-setup-steps">The <strong>Open Gmail</strong> button opens Gmail directly in a new tab with the subject and message already filled in. Pete just needs to:<br><br>
+        <span class="step-num">1</span> Attach the PDF (click the paperclip in Gmail)<br>
+        <span class="step-num">2</span> Check the To address<br>
+        <span class="step-num">3</span> Press Send
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-backdrop" id="emailModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">&#x2709; Send Email</span><button class="modal-close" onclick="closeModal()">&#x2715;</button></div>
+    <div class="modal-body">
+      <div class="email-field"><label>To</label><div class="email-subject-val" id="modal-to"></div></div>
+      <div class="email-field"><label>Subject</label><div class="email-subject-val" id="modal-subject"></div></div>
+      <div class="email-field"><label>Message Preview</label><div class="email-preview" id="modal-body-preview"></div></div>
+      <div class="save-hint">
+        <div class="save-hint-title">&#x1F4BE; Step 1 &mdash; Save the PDF first</div>
+        <div class="save-hint-steps">
+          Click <strong>Save as PDF</strong> on the document below, then paste the filename into the Save dialog:<br>
+          <div style="display:flex;align-items:center;gap:8px;margin:8px 0;">
+            <span class="suggested-filename" id="suggested-filename">INV-0001 - Customer - 29-05-2025.pdf</span>
+            <button onclick="copyFilename()" id="btn-copy-fname" style="background:var(--gold);color:var(--navy);border:none;border-radius:6px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">&#x1F4CB; Copy</button>
+          </div>
+          <span style="color:rgba(255,255,255,.5);font-size:11.5px;">&#x2460; Click Copy &nbsp; &#x2461; Click Save as PDF &nbsp; &#x2462; Press Ctrl+V in the filename box</span><br><br>
+          Save it to Pete's <strong id="folder-hint">&#x1F4C1; Invoices</strong> folder on the desktop.
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-open-gmail" onclick="doOpenGmail()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          Step 2 &mdash; Open Gmail with this message
+        </button>
+        <button class="btn-copy" id="btn-copy" onclick="copyBody()">&#x1F4CB; Copy message to clipboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENT OUTPUT -->
+<div id="docOutput" class="doc-wrap">
+  <div class="doc-print-bar">
+    <span id="printLabel">PML Invoice</span>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-print" onclick="savePDF()">&#x1F4BE; Save as PDF</button>
+      <button class="btn-print" onclick="window.print()" style="background:rgba(255,255,255,.05);">&#x1F5A8; Print</button>
+    </div>
+  </div>
+  <div class="doc-body" id="docBody"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div style="position:fixed;bottom:4px;right:8px;font-size:10px;color:rgba(0,0,0,0.2);pointer-events:none;">v4.0</div>
+
+<script>
+function getCounter(t){return parseInt(localStorage.getItem('pml_c_'+t)||'1',10);}
+function setCounter(t,v){localStorage.setItem('pml_c_'+t,v);}
+function formatNum(t,n){const p=t==='invoice'?'INV':t==='subcontractor'?'SC':'Q';return p+'-'+String(n).padStart(4,'0');}
+function currentNumber(t){return formatNum(t,getCounter(t));}
+function incrementCounter(t){setCounter(t,getCounter(t)+1);}
+function resetCounter(type){
+  const label=type==='invoice'?'Invoice':type==='subcontractor'?'Subcontractor Invoice':'Quote';
+  if(confirm('Reset the '+label+' counter back to 0001?')){setCounter(type,1);refreshCounterDisplay();showToast(label+' counter reset to 0001');}
+}
+function refreshCounterDisplay(){
+  const t=document.getElementById('docType').value;
+  document.getElementById('counterBadge').textContent=currentNumber(t);
+  document.getElementById('docNumber').value=currentNumber(t);
+  document.getElementById('s-inv').textContent=currentNumber('invoice');
+  document.getElementById('s-sc').textContent=currentNumber('subcontractor');
+  document.getElementById('s-q').textContent=currentNumber('quote');
+}
+function showTab(name){
+  ['form','settings'].forEach(n=>{
+    document.getElementById('tab-'+n).classList.toggle('active',n===name);
+    document.getElementById('tab-btn-'+n).classList.toggle('active',n===name);
+  });
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+document.getElementById('docDate').value=new Date().toISOString().split('T')[0];
+let itemCount=0;
+
+function updateType(){
+  const t=document.getElementById('docType').value;
+  document.getElementById('docDateLabel').textContent=t==='quote'?'Quote Date':'Invoice Date';
+  document.getElementById('docNumLabel').textContent=t==='quote'?'Quote Number':t==='subcontractor'?'SC Invoice Number':'Invoice Number';
+  document.getElementById('dueDateField').style.display=t==='quote'?'none':'block';
+  document.getElementById('subAddrSection').classList.toggle('visible',t==='subcontractor');
+  document.getElementById('installDateRow').style.display = t!=='quote' ? 'grid' : 'none';
+  const emailLabel = document.getElementById('custEmailLabel');
+  const emailInput = document.getElementById('custEmail');
+  if(t==='subcontractor'){
+    emailLabel.textContent = 'Company Email (optional)';
+    emailInput.placeholder = 'accounts@company.co.uk';
+  } else {
+    emailLabel.textContent = 'Customer Email (optional)';
+    emailInput.placeholder = 'customer@email.com';
+  }
+  document.querySelectorAll('.item-card').forEach(card=>{
+    card.classList.toggle('show-qty-price',t==='quote');
+  });
+  refreshCounterDisplay();
+}
+
+function addItem(){
+  itemCount++;
+  const id=itemCount;
+  const t=document.getElementById('docType').value;
+  const div=document.createElement('div');
+  div.className='item-card'+(t!=='quote'?' show-install-date':'')+(t==='quote'?' show-qty-price':'');
+  div.id='item-'+id;
+  div.innerHTML=`
+    <div style="margin-top:0px;"><label>Description</label><textarea id="desc-${id}" placeholder="Describe the work..." style="min-height:52px;"></textarea></div>
+    <div class="qty-price-fields">
+      <div><label>Quantity</label><input type="number" id="qty-${id}" value="1" min="1" oninput="calcAmount(${id})"/></div>
+      <div><label>Unit Price (£)</label><input type="number" id="unitprice-${id}" placeholder="0.00" step="0.01" min="0" oninput="calcAmount(${id})"/></div>
+    </div>
+    <div class="item-row">
+      <div class="item-amount"><label>Amount (£)</label><input type="number" id="amount-${id}" placeholder="0.00" step="0.01" min="0"/></div>
+      <button class="btn-remove" onclick="removeItem(${id})">&#x2715;</button>
+    </div>`;
+  document.getElementById('itemList').appendChild(div);
+}
+
+function calcAmount(id){
+  const qty=parseFloat(document.getElementById('qty-'+id)?.value)||1;
+  const unit=parseFloat(document.getElementById('unitprice-'+id)?.value)||0;
+  const f=document.getElementById('amount-'+id);
+  if(f)f.value=(qty*unit).toFixed(2);
+}
+function removeItem(id){document.getElementById('item-'+id)?.remove();}
+function fmtDate(d){if(!d)return'';const p=d.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d;}
+function fmtMoney(v){return'£'+parseFloat(v||0).toFixed(2);}
+
+function buildDoc(){
+  const t=document.getElementById('docType').value;
+  const docDate=fmtDate(document.getElementById('docDate').value);
+  const dueDate=fmtDate(document.getElementById('dueDate').value);
+  const docNum=document.getElementById('docNumber').value.trim();
+  const jobRef=document.getElementById('jobRef').value.trim();
+  const notes=document.getElementById('notes').value.trim();
+  const custName=document.getElementById('custName').value.trim();
+  const custEmail=document.getElementById('custEmail').value.trim();
+  const installDate=fmtDate((document.getElementById('installDate')||{}).value||'');
+  const custLines=['custLine1','custLine2','custLine3','custLine4','custPostcode'].map(i=>document.getElementById(i).value.trim()).filter(Boolean);
+  const subLines=['subLine1','subLine2','subLine3','subLine4','subPostcode'].map(i=>document.getElementById(i).value.trim()).filter(Boolean);
+  const items=[];
+  document.querySelectorAll('.item-card').forEach(card=>{
+    const id=card.id.replace('item-','');
+    const desc=document.getElementById('desc-'+id)?.value.trim()||'';
+    const amount=parseFloat(document.getElementById('amount-'+id)?.value)||0;
+    const qty=document.getElementById('qty-'+id)?.value||'';
+    const unitprice=document.getElementById('unitprice-'+id)?.value||'';
+    if(desc||amount)items.push({desc,amount,qty,unitprice});
+  });
+  const total=items.reduce((s,i)=>s+i.amount,0);
+  const typeLabel=t==='invoice'?'INVOICE':t==='quote'?'QUOTE':'SUBCONTRACTOR INVOICE';
+  const numLabel=t==='quote'?'Quote No.':'Invoice No.';
+  const logoSrc=document.querySelector('.app-logo').src;
+  const companyHtml='<div class="doc-logo-block"><img class="doc-logo" src="'+logoSrc+'" alt="PML Logo"/><div><div class="doc-company-name">PML Glazing &amp; Property Maintenance</div><div class="doc-company-details">Peter Lowe &bull; 95 Vicarage Drive, Dukinfield, SK16 5HZ<br>Tel: 07841 107289 &bull; pmlglazing@gmail.com<br>UTR: 7994394744 &bull; NI: JB 90 56 82 C</div></div></div>';
+  const metaHtml='<div class="doc-type-label">'+typeLabel+'</div><div class="doc-meta">'
+    +(docNum?'<strong>'+numLabel+'</strong> '+docNum+'<br>':'')
+    +(docDate?'<strong>Date:</strong> '+docDate+'<br>':'')
+    +(installDate&&t!=='quote'?'<strong>Works Date:</strong> '+installDate+'<br>':'')
+    +(dueDate&&t!=='quote'?'<strong>Payment Due:</strong> '+dueDate+'<br>':'')
+    +(jobRef?'<strong>Job Ref:</strong> '+jobRef:'')
+    +'</div>';
+  let addrHtml='<div class="doc-addresses">';
+  if(t==='subcontractor')addrHtml+=`<div class="doc-addr-block"><div class="doc-addr-title">To</div><div class="doc-addr-lines">${subLines.join('<br>')||'—'}</div></div>`;
+  addrHtml+=`<div class="doc-addr-block"><div class="doc-addr-title">Customer</div><div class="doc-addr-lines">${custName?custName+'<br>':''}${custLines.join('<br>')||'—'}</div></div></div>`;
+  let tableHtml='<table class="doc-table"><thead><tr>';
+  if(t!=='quote')tableHtml+='<th style="width:110px">Install Date</th><th style="text-align:left">Description</th><th style="text-align:right;width:110px">Amount</th>';
+  else tableHtml+='<th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Amount</th>';
+  tableHtml+='</tr></thead><tbody>';
+  if(!items.length)tableHtml+=`<tr><td colspan="3" style="color:#999;text-align:center;padding:20px;">No items added.</td></tr>`;
+  else items.forEach(item=>{
+    if(t!=='quote')tableHtml+=`<tr><td style="width:110px;white-space:nowrap">${installDate||''}</td><td style="text-align:left">${item.desc}</td><td style="width:110px;text-align:right">${item.amount>0?fmtMoney(item.amount):''}</td></tr>`;
+    else tableHtml+=`<tr><td>${item.desc}</td><td>${item.qty||''}</td><td>${item.unitprice?fmtMoney(item.unitprice):''}</td><td>${item.amount>0?fmtMoney(item.amount):''}</td></tr>`;
+  });
+  const cols=t!=='quote'?2:3;
+  if(t==='subcontractor'){
+    const cis=total*0.2;
+    const payable=total-cis;
+    tableHtml+='<tr class="doc-total-row"><td colspan="2" style="text-align:right;letter-spacing:.5px;">Subtotal</td><td style="text-align:right">'+fmtMoney(total)+'</td></tr>';
+    tableHtml+='<tr><td colspan="2" style="text-align:right;color:#c0392b;font-weight:600;padding:8px 10px;border-bottom:1px solid #eee;">Tax Deduction (20%)</td><td style="text-align:right;color:#c0392b;font-weight:600;padding:8px 10px;border-bottom:1px solid #eee;">-'+fmtMoney(cis)+'</td></tr>';
+    tableHtml+='<tr class="doc-total-row"><td colspan="2" style="text-align:right;letter-spacing:.5px;">Amount Payable</td><td style="text-align:right">'+fmtMoney(payable)+'</td></tr>';
+    tableHtml+='</tbody></table>';
+    tableHtml+='<p style="font-size:11px;color:#888;font-style:italic;margin-bottom:12px;">Tax deducted at source at 20%. Peter Lowe UTR: 7994394744 &bull; NI: JB 90 56 82 C</p>';
+  } else {
+    tableHtml+=`<tr class="doc-total-row"><td colspan="${cols}" style="text-align:right;letter-spacing:.5px;">${t==='quote'?'Quote Total':'Total'}</td><td>${fmtMoney(total)}</td></tr></tbody></table>`;
+  }
+  const notesHtml=notes?`<div class="doc-notes"><strong>Notes:</strong> ${notes}</div>`:'';
+  const validityHtml=t==='quote'?'<p class="doc-validity">This quote is valid for 30 days from the date listed above.</p>':'';
+  const footerHtml=`<div class="doc-footer"><div><div class="doc-thanks">Thank you for your business!</div></div><div class="doc-payment"><strong>Payment Details</strong><br>Payable to: <strong>Mr P Lowe</strong><br>Bank: Santander<br>Sort Code: 09-01-27<br>Account No: 97340032</div></div>`;
+  const html=`<div class="doc-header">${companyHtml}<div class="doc-type-block">${metaHtml}</div></div>${addrHtml}${tableHtml}${notesHtml}${validityHtml}${footerHtml}`;
+  return{html,typeLabel,docNum,t,custName,custEmail,dueDate,docDate,total};
+}
+
+function buildEmailBody(t,custName,docNum,dueDate,total){
+  const greeting='Dear '+(custName||'Customer')+',';
+  const sig=`
+
+Kind regards,
+Peter Lowe
+PML Glazing & Property Maintenance
+Tel: 07841 107289
+Email: pmlglazing@gmail.com`;
+  if(t==='invoice'){
+    return greeting+`
+
+Please find attached invoice `+(docNum?docNum+' ':'')+`for works completed at your property.`
+      +(dueDate?`
+
+Payment is due by ${dueDate}.`:'')+`
+
+Payment can be made by bank transfer to:
+Payable to: Mr P Lowe
+Bank: Santander
+Sort Code: 09-01-27
+Account No: 97340032`
+      +(total>0?`
+Amount due: ${fmtMoney(total)}`:'')+`
+
+If you have any questions regarding this invoice, please do not hesitate to get in touch.
+
+Thank you for your business — it is very much appreciated.`+sig;
+  }
+  if(t==='subcontractor'){
+    const cis=total*0.2;
+    const payable=total-cis;
+    return greeting
+      +'\n\nPlease find attached subcontractor invoice '+(docNum?docNum+' ':'')+'for works completed.'
+      +(dueDate?'\n\nPayment is due by '+dueDate+'.':'')
+      +(total>0?'\n\nInvoice breakdown:'
+        +'\nSubtotal: '+fmtMoney(total)
+        +'\nTax Deduction (20%): -'+fmtMoney(cis)
+        +'\nAmount Payable: '+fmtMoney(payable):'')
+      +'\n\nPlease note: Tax should be deducted at source at 20% prior to payment.'
+      +'\n\nPayment can be made by bank transfer to:\nPayable to: Mr P Lowe\nBank: Santander\nSort Code: 09-01-27\nAccount No: 97340032'
+      +'\n\nPlease do not hesitate to contact me if you require any further information.'
+      +sig;
+  }
+  return greeting+`
+
+Thank you for considering PML Glazing & Property Maintenance. Please find attached quote `+(docNum?docNum+' ':'')+`for the works you have requested.
+
+This quote is valid for 30 days from the date of issue. If you would like to proceed, or if you have any questions or queries, please do not hesitate to get in touch.
+
+I look forward to hearing from you.`+sig;
+}
+
+let _emailData={};
+
+function openEmailModal(){
+  const{html,typeLabel,docNum,t,custName,custEmail,dueDate,docDate,total}=buildDoc();
+  document.getElementById('docBody').innerHTML=html;
+  document.getElementById('printLabel').textContent='PML '+typeLabel+(docNum?' — '+docNum:'');
+  document.getElementById('docOutput').classList.add('visible');
+  // Only increment counter if NOT a converted quote (Q-number invoice)
+  incrementCounter(t);
+  refreshCounterDisplay();
+  const subject='PML Glazing & Property Maintenance — '+typeLabel+(docNum?' '+docNum:'');
+  const body=buildEmailBody(t,custName,docNum,dueDate,total);
+  const safeName=(custName||'Customer').replace(/[^a-zA-Z0-9 ]/g,'').trim();
+  const dateStr=(docDate||new Date().toLocaleDateString('en-GB')).replace(/\//g,'.');
+  const filename=(docNum||'DOC')+' - '+safeName+' - '+dateStr+'.pdf';
+  const folder=t==='invoice'?'📁 Invoices':t==='subcontractor'?'📁 Subcontractor Invoices':'📁 Quotes';
+  _emailData={subject,body,custEmail,filename,folder,t};
+  const toLabel = t==='subcontractor' ? '(no company email entered — type directly in Gmail)' : '(no email entered — type directly in Gmail)';
+  document.getElementById('modal-to').textContent=custEmail||toLabel;
+  document.getElementById('modal-subject').textContent=subject;
+  document.getElementById('modal-body-preview').textContent=body;
+  document.getElementById('suggested-filename').textContent=filename;
+  document.getElementById('folder-hint').textContent=folder;
+  document.getElementById('emailModal').classList.add('open');
+  showToast('Counter updated — next number saved');
+}
+
+function closeModal(){
+  document.getElementById('emailModal').classList.remove('open');
+  document.getElementById('btn-copy').classList.remove('copied');
+  document.getElementById('btn-copy').innerHTML='&#x1F4CB; Copy message to clipboard';
+}
+
+function doOpenGmail(){
+  const{subject,body,custEmail}=_emailData;
+  const gmailUrl='https://mail.google.com/mail/?view=cm&fs=1'
+    +'&to='+encodeURIComponent(custEmail||'')
+    +'&su='+encodeURIComponent(subject)
+    +'&body='+encodeURIComponent(body);
+  window.open(gmailUrl,'_blank');
+}
+
+function copyFilename(){
+  const fname = document.getElementById('suggested-filename').textContent;
+  navigator.clipboard.writeText(fname).then(()=>{
+    const btn = document.getElementById('btn-copy-fname');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '&#x2714; Copied!';
+    btn.style.background = '#2ecc71';
+    setTimeout(()=>{ btn.innerHTML = orig; btn.style.background = 'var(--gold)'; }, 2500);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=fname; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    const btn=document.getElementById('btn-copy-fname');
+    btn.innerHTML='&#x2714; Copied!';
+    setTimeout(()=>{ btn.innerHTML='&#x1F4CB; Copy'; },2500);
+  });
+}
+
+function copyBody(){
+  const{body}=_emailData;
+  navigator.clipboard.writeText(body).then(()=>{
+    const btn=document.getElementById('btn-copy');
+    btn.classList.add('copied');btn.innerHTML='&#x2714; Copied!';
+    setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML='&#x1F4CB; Copy message to clipboard';},3000);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=body;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('Copied to clipboard');
+  });
+}
+
+document.getElementById('emailModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function generate(){
+  const{html,typeLabel,docNum}=buildDoc();
+  document.getElementById('docBody').innerHTML=html;
+  document.getElementById('printLabel').textContent='PML '+typeLabel+(docNum?' — '+docNum:'');
+  document.getElementById('docOutput').classList.add('visible');
+  setTimeout(()=>{document.getElementById('docOutput').scrollIntoView({behavior:'smooth',block:'start'});},100);
+}
+
+function savePDF(){
+  // Always regenerate document with current form data first
+  const{html,typeLabel,docNum,t,custName,docDate}=buildDoc();
+  document.getElementById('docBody').innerHTML=html;
+  document.getElementById('printLabel').textContent='PML '+typeLabel+(docNum?' — '+docNum:'');
+  document.getElementById('docOutput').classList.add('visible');
+  // Build filename
+  const safeName=(custName||'Customer').replace(/[^a-zA-Z0-9 ]/g,'').trim();
+  const p=(docDate||'').split('/');
+  const dateStr=p.length===3?p[0]+'.'+p[1]+'.'+p[2]:new Date().toLocaleDateString('en-GB').replace(/\//g,'.');
+  const filename=(docNum||'DOC')+' - '+safeName+' - '+dateStr+'.pdf';
+  const origTitle=document.title;
+  document.title=filename.replace('.pdf','');
+  setTimeout(()=>{window.print();},200);
+  setTimeout(()=>{document.title=origTitle;},1500);
+}
+
+// ===== CLEAR FUNCTIONS =====
+function clearAll(){
+  if(!confirm('Clear all form fields and start fresh?')) return;
+  document.getElementById('docType').value='invoice';
+  updateType();
+  document.getElementById('docDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('dueDate').value='';
+  document.getElementById('jobRef').value='';
+  document.getElementById('custEmail').value='';
+  var inst=document.getElementById('installDate');
+  if(inst) inst.value='';
+  clearSection('sub');
+  clearSection('cust');
+  clearSection('items');
+  document.getElementById('notes').value='';
+  document.getElementById('docOutput').classList.remove('visible');
+  showToast('Form cleared');
+}
+
+function clearSection(section){
+  if(section==='doc'){
+    document.getElementById('docDate').value=new Date().toISOString().split('T')[0];
+    document.getElementById('dueDate').value='';
+    document.getElementById('jobRef').value='';
+    document.getElementById('custEmail').value='';
+    var inst=document.getElementById('installDate');
+    if(inst) inst.value='';
+  }
+  if(section==='sub'){
+    ['subLine1','subLine2','subLine3','subLine4','subPostcode'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) el.value='';
+    });
+  }
+  if(section==='cust'){
+    ['custName','custLine1','custLine2','custLine3','custLine4','custPostcode'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) el.value='';
+    });
+  }
+  if(section==='items'){
+    document.getElementById('itemList').innerHTML='';
+    itemCount=0;
+    addItem();
+  }
+}
+
+
+addItem();
+updateType();
+refreshCounterDisplay();
+</script>
+</body>
+</html>
